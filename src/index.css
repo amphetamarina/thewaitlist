@@ -18,3 +18,7 @@
  * Load this module's component styles.
  */
 @import "./components/index.css";
+
+.react-pdf__Page__textContent.textLayer {
+    display: none;
+}

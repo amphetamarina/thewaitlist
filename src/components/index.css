@@ -17,3 +17,8 @@
  * 📝 EXPORT COMPONENT STYLES: Load your component style exports here as needed.
  */
 @import "./Card/index.css";
+
+/**
+ * 📝 EXPORT COMPONENT STYLES: Load your component style exports here as needed.
+ */
+ @import "./FileUpload/index.css";
