@@ -4,17 +4,16 @@ import Image from "next/image";
 interface FileUploadProps {
   onUploadSuccess?: (response: any) => void
   onUploadError?: (error: any) => void
-  onUpload: (formData: FormData) => Promise<number>
+  onUpload: (formData: FormData) => Promise<void>
 }
 
-const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploadError, onUpload }) => {
+export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploadError, onUpload }) => {
   const [isLoading, setIsLoading] = useState(false);
   const uploadFile = useCallback(
     async (file: File) => {
       setIsLoading(true);
       const formData = new FormData();
       formData.append("file", file);
-
       try {
         await onUpload(formData);
 
@@ -34,7 +33,6 @@ const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploadError,
   const handleDrop = useCallback(
     async (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault();
-
       if (e.dataTransfer.items) {
         for (let i = 0; i < e.dataTransfer.items.length; i++) {
           if (e.dataTransfer.items[i].kind === "file") {
@@ -98,4 +96,3 @@ const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploadError,
   return renderComponent();
 };
 
-export default FileUpload;

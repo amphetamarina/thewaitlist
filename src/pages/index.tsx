@@ -4,21 +4,21 @@ import Image from "next/image";
 import { useEmbedding, useQuery } from "../hooks";
 import { StreamingText, useTextBuffer } from "nextjs-openai";
 import { useRef, useState } from "react";
-import FileUpload from "../components/FileUpload";
 import axios from "axios";
-import RenderedPDF from "../components/RenderedPDF";
+import { RenderedPDF, RenderedText, FileUpload } from "../components";
 
 export default function Home() {
   const queryRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [query, setQuery] = useState<string>("");
-  const [data, setData] = useState({ query: "", pageText: "" })
-  const { loading: embeddingLoading, getEmbeddings } = useEmbedding();
-  const { loading: queryLoading, getSimilarity } = useQuery();
+  const [fileType, setFileType] = useState<string>("");
+  const [fileContents, setFileContents] = useState<string[]>([]);
+  const [data, setData] = useState({ query: "", pageText: "" });
+  const { getEmbeddings } = useEmbedding();
+  const { getSimilarity } = useQuery();
   const [page, setPage] = useState<number>(0);
   const [embeddingsPerPage, setEmbeddingsPerPage] = useState<any>(null);
 
-  const { buffer, refresh, cancel } = useTextBuffer({
+  const { buffer, refresh } = useTextBuffer({
     url: "/api/completions",
     throttle: 100,
     method: "POST",
@@ -27,8 +27,9 @@ export default function Home() {
 
   const handleUpload = async (formData: FormData) => {
     const response = await axios.post("/api/preprocess", formData);
-    console.log(response.data.pageContents);
-    const content = await Promise.all(response.data.pageContents.map(async (page: string) => {
+    setFileType(response.data.type);
+    if (fileType !== 'pdf') setFileContents(response.data.fileContents);
+    const content = await Promise.all(response.data.fileContents.map(async (page: string) => {
       const embeddingsData = await getEmbeddings(page);
       return { embeddings: embeddingsData.embeddings, page };
     }));
@@ -38,8 +39,8 @@ export default function Home() {
 
   const handleSubmit = async () => {
     console.log(embeddingsPerPage);
-    const query = queryRef.current.value;
-    const similarities = await Promise.all(embeddingsPerPage.map(async ({ embeddings, page }: any, itemNumber: number) => {
+    const query = (queryRef.current != null) ? queryRef.current.value : "";
+    const similarities = await Promise.all(embeddingsPerPage.map(async ({ embeddings }: any, itemNumber: number) => {
       const queryResult = await getSimilarity(query, embeddings.data.embeddings);
       const pageNumber = itemNumber + 1;
       return { page: pageNumber, similarity: queryResult.similarity };
@@ -62,12 +63,14 @@ export default function Home() {
         <div className="flex flex-col items-center space-y-8">
           {(embeddingsPerPage === null) && <Image className="max-w-full mx-auto border-2 border-gray-500 rounded-md shadow-lg p-1 bg-white object-cover" src="/longinus.png" alt="Longinus" width={200} height={200} />}
           {(embeddingsPerPage === null) && <FileUpload onUpload={handleUpload} onUploadSuccess={setFile} />}
-          {(embeddingsPerPage !== null) && <RenderedPDF className="py-10" pageNumber={page} file={file} />}
+          {(embeddingsPerPage !== null && fileType === "pdf") && <RenderedPDF className="py-10" pageNumber={page} file={file} />}
+          {(embeddingsPerPage !== null && fileType === "text") && <RenderedText className="py-20 px-20 bg-white" fileContentsPerPage={fileContents[page]} />}
           {(embeddingsPerPage !== null) &&
             <div className="absolute top-0 flex flex-row items-center space-x-2">
               <input
                 className="bg-white focus:outline-none focus:shadow-outline border border-gray-300 rounded-lg py-2 px-4 block w-full appearance-none leading-normal"
                 ref={queryRef}
+                autoComplete="off"
                 defaultValue={""}
                 placeholder="Ask anything..."
               />

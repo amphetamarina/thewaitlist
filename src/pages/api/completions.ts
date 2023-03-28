@@ -4,9 +4,8 @@ import { OpenAI } from "openai-streams";
 export default async function demo (req: NextRequest) {
   const { pageText, query } = await req.json();
   if (typeof pageText !== "string" || typeof query !== "string") {
-    return new Response(null, { status: 400, statusText: "Did not include `name` parameter" });
+    return new Response(null, { status: 400, statusText: "Did not include `query` or `pageText` parameter" });
   }
-
   const completionsStream = await OpenAI(
     "completions",
     {
