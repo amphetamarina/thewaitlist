@@ -7,10 +7,11 @@ import { useRef, useState } from "react";
 import axios from "axios";
 import { RenderedPDF, RenderedText, FileUpload } from "../components";
 
-export default function Home() {
+export default function Home () {
   const queryRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileType, setFileType] = useState<string>("");
+  const [pageContents, setPageContents] = useState<string>("");
   const [fileContents, setFileContents] = useState<string[]>([]);
   const [data, setData] = useState({ query: "", pageText: "" });
   const { getEmbeddings } = useEmbedding();
@@ -28,17 +29,16 @@ export default function Home() {
   const handleUpload = async (formData: FormData) => {
     const response = await axios.post("/api/preprocess", formData);
     setFileType(response.data.type);
-    if (fileType !== 'pdf') setFileContents(response.data.fileContents);
-    const content = await Promise.all(response.data.fileContents.map(async (page: string) => {
-      const embeddingsData = await getEmbeddings(page);
-      return { embeddings: embeddingsData.embeddings, page };
-    }));
-    setEmbeddingsPerPage(content);
-    setPage(1);
+    setFileContents(response.data.fileContents);
+    if (response.data.type !== "pdf") {
+      //TODO: fix prompt, too delayed and still not formatted
+      // const pageContents = await formatPageContents(response.data.fileContents[1]);
+      setPageContents(response.data.fileContents[1]);
+    }
+    return response.data.fileContents;
   };
 
   const handleSubmit = async () => {
-    console.log(embeddingsPerPage);
     const query = (queryRef.current != null) ? queryRef.current.value : "";
     const similarities = await Promise.all(embeddingsPerPage.map(async ({ embeddings }: any, itemNumber: number) => {
       const queryResult = await getSimilarity(query, embeddings.data.embeddings);
@@ -48,9 +48,24 @@ export default function Home() {
     const maxSimilarity = similarities.reduce((prev, current) => (prev.similarity > current.similarity ? prev : current));
     if (maxSimilarity !== null) {
       setPage(maxSimilarity.page);
-      setData({ query, pageText: embeddingsPerPage[maxSimilarity.page - 1].page });
+      setData({ query, pageText: fileContents[maxSimilarity.page - 1] });
       refresh();
     }
+  };
+
+  const formatPageContents = async (text: string) => {
+    const formattedPageResponse = await axios.post("/api/edits", { pageText: text });
+    return formattedPageResponse.data.pageText;
+  };
+
+  const handleUploadSuccess = async (fileContents, file: File) => {
+    setFile(file);
+    const content = await Promise.all(fileContents.map(async (page: string) => {
+      const embeddingsData = await getEmbeddings(page);
+      return { embeddings: embeddingsData.embeddings, page };
+    }));
+    setEmbeddingsPerPage(content);
+    setPage(1);
   };
 
   return (
@@ -62,9 +77,9 @@ export default function Home() {
       <main className="bg-gradient-to-r dark:from-gray-800 dark:to-gray-900">
         <div className="flex flex-col items-center space-y-8">
           {(embeddingsPerPage === null) && <Image className="max-w-full mx-auto border-2 border-gray-500 rounded-md shadow-lg p-1 bg-white object-cover" src="/longinus.png" alt="Longinus" width={200} height={200} />}
-          {(embeddingsPerPage === null) && <FileUpload onUpload={handleUpload} onUploadSuccess={setFile} />}
-          {(embeddingsPerPage !== null && fileType === "pdf") && <RenderedPDF className="py-10" pageNumber={page} file={file} />}
-          {(embeddingsPerPage !== null && fileType === "text") && <RenderedText className="py-20 px-20 bg-white" fileContentsPerPage={fileContents[page]} />}
+          {(pageContents === null || fileContents.length === 0) && <FileUpload onUpload={handleUpload} onUploadSuccess={handleUploadSuccess} />}
+          {(fileContents !== null && fileType === "pdf") && <RenderedPDF className="py-10" pageNumber={page} file={file} />}
+          {(pageContents !== null && fileType === "text") && <RenderedText className="py-10" fileContentsPerPage={pageContents} />}
           {(embeddingsPerPage !== null) &&
             <div className="absolute top-0 flex flex-row items-center space-x-2">
               <input
@@ -82,7 +97,7 @@ export default function Home() {
               </button>
             </div>
           }
-          {data.pageText !== "" && <div className="absolute inset-x-0 top-1/2 transform -translate-y-1/2 bg-white dark:bg-gray-800 bg-opacity-40 dark:bg-opacity-60 backdrop-blur-md px-6 py-4 mx-auto text-center rounded-lg shadow-lg text-white">
+          {data.pageText !== "" && <div className="absolute inset-x-0 top-1/2 transform -translate-y-1/2 bg-white dark:bg-gray-800 bg-opacity-40 dark:bg-opacity-60 backdrop-blur-md px-15 py-4 mx-auto text-center rounded-lg shadow-lg text-white">
             <StreamingText buffer={buffer} />
           </div>}
         </div>

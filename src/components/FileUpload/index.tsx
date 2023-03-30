@@ -2,9 +2,9 @@ import React, { useState, useCallback } from "react";
 import Image from "next/image";
 
 interface FileUploadProps {
-  onUploadSuccess?: (response: any) => void
+  onUploadSuccess?: (fileContents: any, file: File) => void
   onUploadError?: (error: any) => void
-  onUpload: (formData: FormData) => Promise<void>
+  onUpload: (formData: FormData) => Promise<any>
 }
 
 export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploadError, onUpload }) => {
@@ -15,10 +15,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploa
       const formData = new FormData();
       formData.append("file", file);
       try {
-        await onUpload(formData);
-
+        const fileContents = await onUpload(formData);
         if (onUploadSuccess != null) {
-          onUploadSuccess(file);
+          setIsLoading(false);
+          onUploadSuccess(fileContents, file);
         }
       } catch (error) {
         if (onUploadError != null) {

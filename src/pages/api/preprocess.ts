@@ -2,7 +2,7 @@ import { type NextApiRequest, type NextApiResponse } from "next";
 import formidable from "formidable";
 import fs from "fs";
 import { promisify } from "util";
-import { extractPdfText, tokenize } from "../../utils/index";
+import { extractPdfText, tokenizer } from "../../utils/index";
 
 const readFileAsync = promisify(fs.readFile);
 
@@ -19,7 +19,7 @@ const extractTextFromFile = async (filepath: string, mimetype: string | undefine
   } else {
     const file = await readFileAsync(filepath, "utf8");
     result.type = "text";
-    result.fileContents = await tokenize(file, 8000);
+    result.fileContents = tokenizer(file, 1000);
   }
   return result;
 };

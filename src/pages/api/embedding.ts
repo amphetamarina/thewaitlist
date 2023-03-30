@@ -15,10 +15,10 @@ export default async function handler(
       const body = req.body;
       const textToEmbed: string = Buffer.from(body.page, 'base64').toString('utf8');
       const openai = new OpenAIApi(configuration);
-      const embeddingResponseData = await openai.createEmbedding({ model: embeddingModel, input: textToEmbed })
+      const embeddingResponseData = await openai.createEmbedding({ model: embeddingModel, input: textToEmbed });
       const embeddingsResponseObject = embeddingResponseData.data;
       const embeddings = embeddingsResponseObject.data[0].embedding;
-      res.status(200).json({embeddings});
+      res.status(200).json({ embeddings });
     }
     catch (error) {
       console.error('Error embedding text:', error);

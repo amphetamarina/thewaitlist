@@ -1,7 +1,5 @@
 import { PDFExtract } from "pdf.js-extract";
 import similarity from "./similarity";
-import { encoder } from "./encoder";
-import { decode } from "gpt-3-encoder";
 
 export const extractPdfText = async (filePath: string, {}: {}) => {
   const pdfExtract = new PDFExtract();
@@ -25,26 +23,9 @@ export const extractPdfText = async (filePath: string, {}: {}) => {
   });
 };
 
-export const tokenize = async (text: string, tokenLimit: number) => {
-  const result = new Promise((resolve, reject) => {
-    const encoderEmitter = encoder(text, tokenLimit);
-    const pageContents: string[] = [""];
-    encoderEmitter.on("data", (data: any) => {
-      pageContents.push(data);
-    });
-
-    encoderEmitter.on("end", () => {
-      resolve(pageContents);
-    });
-
-    encoderEmitter.on("error", (error: any) => {
-      reject(error);
-    });
-  });
-  return await result;
-};
-
 export const getSimilarity = (embeddedQuery: number[], embeddings: number[]) => {
   const result = similarity(embeddedQuery, embeddings);
   return result;
 };
+
+export * from "./tokenizer";
