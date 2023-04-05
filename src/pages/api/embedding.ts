@@ -1,30 +1,33 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { Configuration, OpenAIApi } from "openai";
-
-const configuration = new Configuration({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-export default async function handler(
+import type { NextApiRequest, NextApiResponse } from "next";
+import { getEmbeddingsForText } from "../../utils/openai";
+import { createPineconeIndex, upsertVectors } from "../../utils/pinecone";
+export default async function handler (
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method === 'POST') {
+  if (req.method === "POST") {
     try {
-      const embeddingModel = "text-embedding-ada-002";
-      const body = req.body;
-      const textToEmbed: string = Buffer.from(body.page, 'base64').toString('utf8');
-      const openai = new OpenAIApi(configuration);
-      const embeddingResponseData = await openai.createEmbedding({ model: embeddingModel, input: textToEmbed });
-      const embeddingsResponseObject = embeddingResponseData.data;
-      const embeddings = embeddingsResponseObject.data[0].embedding;
-      res.status(200).json({ embeddings });
-    }
-    catch (error) {
-      console.error('Error embedding text:', error);
-      res.status(400).json({ message: 'Error embedding text' });
+      const document = req.body.document;
+      const index = createPineconeIndex(document.name);
+      const vectors: Array<{ id: string, values: Promise<number[]>, metadata: { type: any } }> = [];
+      await Promise.all(document.pages.forEach(async (pageContents: string, pageNumber: number) => {
+        const textToEmbed: string = Buffer.from(pageContents, "base64").toString("utf8");
+        const embeddings = getEmbeddingsForText(textToEmbed);
+        vectors.push({
+          id: `page-${pageNumber}`,
+          values: embeddings,
+          metadata: {
+            type: document.type
+          }
+        });
+      }));
+      await upsertVectors(vectors, index);
+      res.status(200).json({ message: "Successfully created index and vectors based on embeddings" });
+    } catch (error) {
+      console.error("Error embedding text:", error);
+      res.status(400).json({ message: "Error embedding text" });
     }
   } else {
-    res.status(405).json({ message: 'Method not allowed' });
+    res.status(405).json({ message: "Method not allowed" });
   }
 }
