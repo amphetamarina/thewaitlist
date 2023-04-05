@@ -80,7 +80,7 @@ export default function Home () {
       </Head>
 
       <main>
-        <div className="flex flex-row items-center space-x-8">
+        <div className="relative flex flex-row items-center space-x-8">
           <Image className={`self-start object-cover ${isLoading ? "spin" : ""}`} src="/longinus.png" alt="Longinus" width={350} height={350} />
           <div className="flex flex-col items-center justify-center space-y-2">
             {(pageContents === null || fileContents.length === 0) && <FileUpload onUpload={handleUpload} onUploadSuccess={handleUploadSuccess} />}
