@@ -1,5 +1,4 @@
 import React, { useState, useCallback } from "react";
-import Image from "next/image";
 
 interface FileUploadProps {
   onUploadSuccess?: (fileContents: any, file: File) => void
@@ -8,24 +7,20 @@ interface FileUploadProps {
 }
 
 export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploadError, onUpload }) => {
-  const [isLoading, setIsLoading] = useState(false);
   const uploadFile = useCallback(
     async (file: File) => {
-      setIsLoading(true);
       const formData = new FormData();
       formData.append("file", file);
       try {
         const fileContents = await onUpload(formData);
         if (onUploadSuccess != null) {
-          setIsLoading(false);
           onUploadSuccess(fileContents, file);
         }
       } catch (error) {
         if (onUploadError != null) {
           onUploadError(error);
         }
-      }
-      setIsLoading(false);
+      };
     },
     [onUpload, onUploadSuccess, onUploadError]
   );
@@ -52,7 +47,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploa
   }, []);
 
   const renderComponent = () => {
-    if (isLoading) return <Image src="/loading.svg" alt="loading" width={200} height={200}/>;
     return (
       <div
       className="
@@ -95,4 +89,3 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess, onUploa
 
   return renderComponent();
 };
-
