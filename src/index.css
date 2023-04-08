@@ -18,18 +18,8 @@
  * Load this module's component styles.
  */
 @import "./components/index.css";
-
 .react-pdf__Page__textContent.textLayer {
     display: none;
-}
-
-main {
-    background-image: none;
-    background-color: #ff83f4;
-}
-
-input {
-    background-color: #f5ff85;
 }
 
 .spin {
@@ -47,11 +37,7 @@ input {
       transform: rotate(360deg);
     }
   }
-  
-  button {
-    background-color: #7b61fb;
-  }
 
-  .bg-neon-yellow {
-    background-color: #f5ff85;
+  body {
+    background-color: #66d9a3;
   }

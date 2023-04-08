@@ -28,12 +28,12 @@ const preprocess = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method === "POST") {
     try {
       const parser = new formidable.IncomingForm();
-      parser.parse(req, async (err, _fields, files) => {
+      parser.parse(req, async (err, _fields, file) => {
         if (err) {
           console.error("Error parsing form data:", err);
           res.status(400).json({ message: "Error parsing form data" });
         } else {
-          const file = JSON.parse(JSON.stringify(files.file));
+          const file = JSON.parse(JSON.stringify(file.file));
           const result = await extractTextFromFile(file.filepath, file.mimetype);
           res.status(200).json(result);
         }

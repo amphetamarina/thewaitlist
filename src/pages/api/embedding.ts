@@ -7,17 +7,17 @@ export default async function handler (
 ) {
   if (req.method === "POST") {
     try {
-      const document = req.body.document;
-      const index = createPineconeIndex(document.name);
+      const file = req.body.file;
+      const index = createPineconeIndex(file.name);
       const vectors: Array<{ id: string, values: Promise<number[]>, metadata: { type: any } }> = [];
-      await Promise.all(document.pages.forEach(async (pageContents: string, pageNumber: number) => {
+      await Promise.all(file.pages.forEach(async (pageContents: string, pageNumber: number) => {
         const textToEmbed: string = Buffer.from(pageContents, "base64").toString("utf8");
         const embeddings = getEmbeddingsForText(textToEmbed);
         vectors.push({
           id: `page-${pageNumber}`,
           values: embeddings,
           metadata: {
-            type: document.type
+            type: file.type
           }
         });
       }));

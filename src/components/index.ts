@@ -3,3 +3,7 @@ export * from "./CardGrid";
 export * from "./RenderedPDF";
 export * from "./RenderedText";
 export * from "./FileUpload";
+export * from "./NoteChat";
+export * from "./Desktop";
+export * from "./Mindblown";
+export * from "./DesktopProgram";

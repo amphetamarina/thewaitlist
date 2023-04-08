@@ -53,11 +53,13 @@
   },
   "style": "dist/bundle.css",
   "dependencies": {
+    "98.css": "^0.1.20",
     "@pinecone-database/pinecone": "^0.0.12",
     "@types/formidable": "^2.0.5",
     "@types/react-dropzone": "^5.1.0",
     "@types/react-pdf": "^6.2.0",
     "compute-cosine-similarity": "^1.0.0",
+    "css.gg": "^2.0.0",
     "formidable": "^2.1.1",
     "gpt-3-encoder": "^1.1.4",
     "nextjs-openai": "^3.0.9",
